@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="id" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Animasi &amp; Scratch</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <style>
+      * {
+        font-family: "Fredoka", sans-serif;
+      }
+      .correct-flash {
+        animation: correctAnim 0.5s ease;
+      }
+      .wrong-flash {
+        animation: wrongAnim 0.5s ease;
+      }
+      @keyframes correctAnim {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+      @keyframes wrongAnim {
+        0%,
+        50% {
+          transform: translateX(-5px);
+        }
+        25%,
+        75% {
+          transform: translateX(5px);
+        }
+        100% {
+          transform: translateX(0);
+        }
+      }
+      .match-item {
+        cursor: grab;
+        transition: all 0.2s;
+      }
+      .match-item:active {
+        cursor: grabbing;
+      }
+      .match-target.highlight {
+        outline: 3px dashed #f59e0b;
+      }
+      .match-target.matched {
+        background: #d1fae5 !important;
+      }
+    </style>
+    <style>
+      body {
+        box-sizing: border-box;
+      }
+    </style>
+  </head>
+  <body class="h-full overflow-auto bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500">
+    <div id="app" class="w-full min-h-full flex items-center justify-center p-4">
+      <!-- Start Screen -->
+      <div id="startScreen" class="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full text-center">
+        <div class="text-6xl mb-4">🎮</div>
+        <h1 id="mainTitle" class="text-3xl font-bold text-purple-700 mb-2">Kuis Animasi &amp; Scratch</h1>
+        <p class="text-gray-500 mb-6">Kelas 3 - 25 Soal</p>
+        <div class="space-y-4 text-left">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
+            <input id="nameInput" type="text" placeholder="Ketik namamu..." class="w-full px-4 py-3 rounded-xl border-2 border-purple-200 focus:border-purple-500 focus:outline-none text-lg" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Kelas</label>
+            <select id="classInput" class="w-full px-4 py-3 rounded-xl border-2 border-purple-200 focus:border-purple-500 focus:outline-none text-lg">
+              <option value="">Pilih Kelas</option>
+              <option value="3A">3A</option>
+              <option value="3B">3B</option>
+              <option value="3C">3C</option>
+            </select>
+          </div>
+        </div>
+        <button id="startBtn" onclick="startQuiz()" class="mt-6 w-full bg-gradient-to-r from-purple-600 to-pink-500 text-white font-bold py-3 px-6 rounded-xl text-lg hover:opacity-90 transition">Mulai Kuis! 🚀</button>
+        <p id="startError" class="text-red-500 text-sm mt-2 hidden">Isi nama dan pilih kelas dulu ya!</p>
+      </div>
+      <!-- Quiz Screen -->
+      <div id="quizScreen" class="bg-white rounded-3xl shadow-2xl p-6 max-w-lg w-full hidden">
+        <div class="flex justify-between items-center mb-4">
+          <span id="qNumber" class="bg-purple-100 text-purple-700 font-bold px-3 py-1 rounded-full text-sm">Soal 1/25</span> <span id="qScore" class="bg-green-100 text-green-700 font-bold px-3 py-1 rounded-full text-sm">Skor: 0</span>
+        </div>
+        <div class="w-full bg-gray-200 rounded-full h-2 mb-4">
+          <div id="progressBar" class="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full transition-all" style="width: 4%"></div>
+        </div>
+        <div id="questionArea" class="min-h-[300px]"></div>
+      </div>
+      <!-- Result Screen -->
+      <div id="resultScreen" class="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full text-center hidden">
+        <div id="resultEmoji" class="text-6xl mb-4">🏆</div>
+        <h2 class="text-2xl font-bold text-purple-700 mb-2">Hasil Kuis</h2>
+        <div class="bg-purple-50 rounded-2xl p-4 mb-4">
+          <p class="text-lg"><strong>Nama:</strong> <span id="resultName"></span></p>
+          <p class="text-lg"><strong>Kelas:</strong> <span id="resultClass"></span></p>
+        </div>
+        <div class="bg-gradient-to-r from-purple-600 to-pink-500 text-white rounded-2xl p-6 mb-4">
+          <p class="text-5xl font-bold" id="resultScore">0</p>
+          <p class="text-lg opacity-90">dari 100 poin</p>
+        </div>
+        <p id="resultMsg" class="text-gray-600 mb-4"></p>
+        <p class="text-xs text-gray-400">📸 Screenshot halaman ini sebagai bukti</p>
+        <button onclick="location.reload()" class="mt-4 bg-purple-600 text-white font-bold py-2 px-6 rounded-xl hover:bg-purple-700 transition">Ulangi Kuis</button>
+      </div>
+    </div>
+    <script>
+      const defaultConfig = { quiz_title: "Kuis Animasi & Scratch", background_color: "#6366f1", surface_color: "#ffffff", text_color: "#1f2937", primary_color: "#7c3aed", secondary_color: "#ec4899", font_family: "Fredoka", font_size: 16 };
+
+      // Quiz Data
+      const questions = [
+        { type: "mc", q: "Apa itu animasi?", opts: ["Gambar yang bergerak", "Musik", "Tulisan", "Warna"], ans: 0 },
+        { type: "mc", q: "Scratch dibuat oleh?", opts: ["Google", "MIT", "Apple", "Microsoft"], ans: 1 },
+        { type: "mc", q: "Apa nama kucing di Scratch?", opts: ["Scratchy", "Cat", "Sprite", "Tom"], ans: 0 },
+        { type: "mc", q: 'Blok "bergerak 10 langkah" ada di kategori?', opts: ["Tampilan", "Gerak", "Suara", "Kontrol"], ans: 1 },
+        { type: "mc", q: 'Apa fungsi blok "ulangi"?', opts: ["Menghapus sprite", "Mengulang perintah", "Mengganti warna", "Menambah suara"], ans: 1 },
+        { type: "mc", q: "Stage di Scratch adalah?", opts: ["Panggung/latar belakang", "Nama sprite", "Jenis blok", "Tombol simpan"], ans: 0 },
+        { type: "mc", q: "Berapa frame per detik agar animasi terlihat halus?", opts: ["1", "5", "12-24", "100"], ans: 2 },
+        { type: "mc", q: "Apa itu sprite di Scratch?", opts: ["Background", "Karakter/objek", "Musik", "Blok kode"], ans: 1 },
+        { type: "mc", q: 'Blok "katakan" membuat sprite?', opts: ["Menari", "Bicara dengan balon kata", "Hilang", "Berputar"], ans: 1 },
+        { type: "mc", q: "Warna blok gerak di Scratch?", opts: ["Ungu", "Biru", "Kuning", "Hijau"], ans: 1 },
+        { type: "tf", q: "Animasi dibuat dari kumpulan gambar diam yang ditampilkan cepat.", ans: true },
+        { type: "tf", q: "Scratch hanya bisa digunakan untuk membuat game.", ans: false },
+        { type: "tf", q: "Sprite bisa memiliki lebih dari satu kostum.", ans: true },
+        { type: "tf", q: 'Blok "bendera hijau diklik" memulai program.', ans: true },
+        { type: "tf", q: "Kita tidak bisa menambahkan suara di Scratch.", ans: false },
+        {
+          type: "match",
+          q: "Jodohkan blok dengan fungsinya:",
+          pairs: [
+            ["Bergerak 10 langkah", "Menggerakkan sprite"],
+            ["Ganti kostum", "Mengubah tampilan"],
+            ["Mainkan suara", "Membunyikan audio"],
+            ["Ulangi 10 kali", "Mengulang perintah"],
+          ],
+        },
+        { type: "mc", q: "Apa ekstensi file project Scratch?", opts: [".doc", ".sb3", ".mp3", ".jpg"], ans: 1 },
+        { type: "mc", q: "Backdrop di Scratch adalah?", opts: ["Kostum sprite", "Latar belakang stage", "Nama project", "Jenis suara"], ans: 1 },
+        { type: "tf", q: "Di Scratch, kita bisa membuat sprite sendiri dengan menggambar.", ans: true },
+        { type: "mc", q: 'Blok "tunggu 1 detik" gunanya?', opts: ["Menghapus sprite", "Memberi jeda", "Mengganti warna", "Mempercepat"], ans: 1 },
+        { type: "mc", q: "Film animasi pertama menggunakan teknik?", opts: ["3D printing", "Stop motion/gambar tangan", "Komputer canggih", "Fotografi"], ans: 1 },
+        { type: "tf", q: "Koordinat X di Scratch menentukan posisi kiri-kanan.", ans: true },
+        { type: "mc", q: "Apa yang terjadi jika klik bendera hijau?", opts: ["Project dihapus", "Program berjalan", "Scratch ditutup", "Sprite hilang"], ans: 1 },
+        {
+          type: "match",
+          q: "Jodohkan istilah animasi dengan artinya:",
+          pairs: [
+            ["Frame", "Satu gambar diam"],
+            ["FPS", "Jumlah frame per detik"],
+            ["Sprite", "Karakter di Scratch"],
+            ["Loop", "Pengulangan"],
+          ],
+        },
+        { type: "mc", q: 'Apa warna blok "Kontrol" di Scratch?', opts: ["Biru", "Kuning/oranye", "Hijau", "Merah"], ans: 1 },
+      ];
+
+      let currentQ = 0,
+        score = 0,
+        userName = "",
+        userClass = "";
+
+      function startQuiz() {
+        userName = document.getElementById("nameInput").value.trim();
+        userClass = document.getElementById("classInput").value;
+        if (!userName || !userClass) {
+          document.getElementById("startError").classList.remove("hidden");
+          return;
+        }
+        document.getElementById("startScreen").classList.add("hidden");
+        document.getElementById("quizScreen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const q = questions[currentQ];
+        document.getElementById("qNumber").textContent = `Soal ${currentQ + 1}/25`;
+        document.getElementById("qScore").textContent = `Skor: ${score}`;
+        document.getElementById("progressBar").style.width = `${(currentQ / 25) * 100}%`;
+        const area = document.getElementById("questionArea");
+
+        if (q.type === "mc") renderMC(area, q);
+        else if (q.type === "tf") renderTF(area, q);
+        else if (q.type === "match") renderMatch(area, q);
+      }
+
+      function renderMC(area, q) {
+        const colors = ["bg-blue-50 hover:bg-blue-100 border-blue-200", "bg-green-50 hover:bg-green-100 border-green-200", "bg-yellow-50 hover:bg-yellow-100 border-yellow-200", "bg-pink-50 hover:bg-pink-100 border-pink-200"];
+        area.innerHTML = `<p class="text-lg font-semibold text-gray-800 mb-4">📝 ${q.q}</p>
+    <div class="space-y-3">${q.opts.map((o, i) => `<button onclick="checkMC(${i},${q.ans})" class="w-full text-left px-4 py-3 rounded-xl border-2 ${colors[i]} font-medium transition text-gray-700" id="opt${i}">${String.fromCharCode(65 + i)}. ${o}</button>`).join("")}</div>`;
+      }
+
+      function checkMC(selected, correct) {
+        const btns = document.querySelectorAll("#questionArea button");
+        btns.forEach((b) => (b.disabled = true));
+        if (selected === correct) {
+          score += 4;
+          document.getElementById(`opt${selected}`).className = "w-full text-left px-4 py-3 rounded-xl border-2 bg-green-200 border-green-500 font-medium text-green-800 correct-flash";
+          showFeedback(true);
+        } else {
+          document.getElementById(`opt${selected}`).className = "w-full text-left px-4 py-3 rounded-xl border-2 bg-red-200 border-red-500 font-medium text-red-800 wrong-flash";
+          document.getElementById(`opt${correct}`).className = "w-full text-left px-4 py-3 rounded-xl border-2 bg-green-200 border-green-500 font-medium text-green-800";
+          showFeedback(false, questions[currentQ].opts[correct]);
+        }
+      }
+
+      function renderTF(area, q) {
+        area.innerHTML = `<p class="text-lg font-semibold text-gray-800 mb-4">✅❌ Benar atau Salah?</p>
+    <p class="text-gray-700 mb-6 bg-gray-50 p-4 rounded-xl">${q.q}</p>
+    <div class="flex gap-4">
+      <button onclick="checkTF(true,${q.ans})" id="tfTrue" class="flex-1 py-4 rounded-xl border-2 border-green-200 bg-green-50 hover:bg-green-100 font-bold text-green-700 text-lg transition">👍 BENAR</button>
+      <button onclick="checkTF(false,${q.ans})" id="tfFalse" class="flex-1 py-4 rounded-xl border-2 border-red-200 bg-red-50 hover:bg-red-100 font-bold text-red-700 text-lg transition">👎 SALAH</button>
+    </div>`;
+      }
+
+      function checkTF(selected, correct) {
+        document.getElementById("tfTrue").disabled = true;
+        document.getElementById("tfFalse").disabled = true;
+        if (selected === correct) {
+          score += 4;
+          const el = selected ? "tfTrue" : "tfFalse";
+          document.getElementById(el).className += " correct-flash ring-4 ring-green-400";
+          showFeedback(true);
+        } else {
+          const wrongEl = selected ? "tfTrue" : "tfFalse";
+          const rightEl = selected ? "tfFalse" : "tfTrue";
+          document.getElementById(wrongEl).className += " wrong-flash ring-4 ring-red-400 opacity-50";
+          document.getElementById(rightEl).className += " ring-4 ring-green-400";
+          showFeedback(false, correct ? "BENAR" : "SALAH");
+        }
+      }
+
+      let matchState = {};
+      function renderMatch(area, q) {
+        const shuffled = [...q.pairs].map((p) => p[0]).sort(() => Math.random() - 0.5);
+        matchState = { pairs: q.pairs, matched: 0, total: q.pairs.length, selected: null, results: {} };
+        area.innerHTML = `<p class="text-lg font-semibold text-gray-800 mb-4">🔗 Jodohkan!</p><p class="text-sm text-gray-500 mb-3">${q.q}</p>
+    <div class="grid grid-cols-2 gap-3">
+      <div class="space-y-2">${shuffled.map((s, i) => `<div class="match-item px-3 py-2 rounded-lg bg-indigo-50 border-2 border-indigo-200 text-sm font-medium cursor-pointer" onclick="selectLeft(this,'${s.replace(/'/g, "\\'")}')" id="ml${i}">${s}</div>`).join("")}</div>
+      <div class="space-y-2">${q.pairs.map((p, i) => `<div class="match-target px-3 py-2 rounded-lg bg-amber-50 border-2 border-amber-200 text-sm font-medium cursor-pointer" onclick="selectRight(this,'${p[1].replace(/'/g, "\\'")}')" id="mr${i}">${p[1]}</div>`).join("")}</div>
+    </div>`;
+      }
+
+      function selectLeft(el, val) {
+        document.querySelectorAll(".match-item").forEach((e) => e.classList.remove("ring-2", "ring-indigo-500"));
+        el.classList.add("ring-2", "ring-indigo-500");
+        matchState.selected = { el, val };
+      }
+
+      function selectRight(el, val) {
+        if (!matchState.selected) return;
+        const left = matchState.selected;
+        const correct = questions[currentQ].pairs.find((p) => p[0] === left.val && p[1] === val);
+        if (correct) {
+          left.el.classList.add("opacity-50", "pointer-events-none");
+          left.el.classList.remove("ring-2", "ring-indigo-500");
+          el.classList.add("matched", "pointer-events-none");
+          matchState.matched++;
+          if (matchState.matched === matchState.total) {
+            score += 4;
+            showFeedback(true);
+          }
+        } else {
+          left.el.classList.add("wrong-flash");
+          setTimeout(() => left.el.classList.remove("wrong-flash"), 500);
+          left.el.classList.remove("ring-2", "ring-indigo-500");
+          // For match wrong, show correct and move on
+          score += 0;
+          // Auto complete remaining
+          document.querySelectorAll(".match-item, .match-target").forEach((e) => e.classList.add("pointer-events-none", "opacity-50"));
+          showFeedback(false, "Pasangan yang benar: " + questions[currentQ].pairs.map((p) => `${p[0]} → ${p[1]}`).join(", "));
+        }
+        matchState.selected = null;
+      }
+
+      function showFeedback(correct, correctAnswer) {
+        const area = document.getElementById("questionArea");
+        const msg = document.createElement("div");
+        msg.className = `mt-4 p-3 rounded-xl text-center font-semibold ${correct ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`;
+        msg.innerHTML = correct ? "🎉 Benar! +4 poin" : `😅 Kurang tepat. Jawaban: <strong>${correctAnswer}</strong>`;
+        area.appendChild(msg);
+        const nextBtn = document.createElement("button");
+        nextBtn.className = "mt-3 w-full bg-purple-600 text-white font-bold py-2 rounded-xl hover:bg-purple-700 transition";
+        nextBtn.textContent = currentQ < 24 ? "Soal Berikutnya →" : "Lihat Hasil 🏆";
+        nextBtn.onclick = nextQuestion;
+        area.appendChild(nextBtn);
+      }
+
+      function nextQuestion() {
+        currentQ++;
+        if (currentQ >= 25) showResult();
+        else showQuestion();
+      }
+
+      function showResult() {
+        document.getElementById("quizScreen").classList.add("hidden");
+        document.getElementById("resultScreen").classList.remove("hidden");
+        document.getElementById("resultName").textContent = userName;
+        document.getElementById("resultClass").textContent = userClass;
+        document.getElementById("resultScore").textContent = score;
+        const emoji = score >= 80 ? "🏆" : score >= 60 ? "⭐" : score >= 40 ? "👍" : "💪";
+        document.getElementById("resultEmoji").textContent = emoji;
+        const msg = score >= 80 ? "Luar biasa! Kamu sangat menguasai materi!" : score >= 60 ? "Bagus! Terus belajar ya!" : score >= 40 ? "Cukup baik, ayo pelajari lagi!" : "Jangan menyerah, ayo belajar lagi!";
+        document.getElementById("resultMsg").textContent = msg;
+      }
+
+      lucide.createIcons();
+    </script>
+  </body>
+</html>
